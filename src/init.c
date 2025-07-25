@@ -30,9 +30,12 @@ void	init_philo(char **argv, pthread_mutex_t *forks, t_program *program)
 		philos[i].time_sleep = ft_safe_atoi(argv[4]);
 		philos[i].meals_eaten = 0;
 		philos[i].left_fork = &forks[i];
-		philos[i].rigth_fork = &forks[(i + 1) % total_philos];
+		philos[i].right_fork = &forks[(i + 1) % total_philos];
 		philos[i].program = program;
 		philos[i].last_eaten_time = program->start_time;
+		philos[i].has_left_fork = 0;
+		philos[i].has_right_fork = 0;
+		pthread_mutex_init(&philos[i].last_eaten_time_lock, NULL);
 		i++;
 	}
 	program->philos = philos;
@@ -83,3 +86,4 @@ void	init_program(char **argv, t_program *program)
 	pthread_mutex_init(&program->monitor_lock, NULL);
 	init_philo(argv, program->forks, program);
 }
+

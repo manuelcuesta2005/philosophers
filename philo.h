@@ -14,6 +14,7 @@
 # define PHILO_H
 # include <pthread.h>
 # include <stdio.h>
+# include <stdbool.h>
 # include <stdlib.h>
 # include <sys/time.h>
 # include <unistd.h>
@@ -39,13 +40,16 @@ typedef struct s_philo
 {
 	pthread_t			thread;
 	int					id;
+	int					has_right_fork;
+	int					has_left_fork;
 	size_t				time_die;
 	size_t				time_eat;
 	size_t				time_sleep;
 	size_t				meals_eaten;
 	size_t				last_eaten_time;
-	pthread_mutex_t		*rigth_fork;
+	pthread_mutex_t		*right_fork;
 	pthread_mutex_t		*left_fork;
+	pthread_mutex_t		last_eaten_time_lock;
 	struct s_program	*program;
 }						t_philo;
 
@@ -71,19 +75,17 @@ int						valid_numbers(char *argv);
 int						valid_arguments(int argc, char **argv);
 int						parse_arguments(char **argv);
 //  start program
-void					init_philo(char **argv, pthread_mutex_t *forks,
-							t_program *program);
+void					init_philo(char **argv, pthread_mutex_t *forks, t_program *program);
 void					init_forks(int total_philos, t_program *program);
 void					init_program(char **argv, t_program *program);
-void					destroy_program(t_program *program);
+
 //	Routine philo
 void					*routine_philo(void *arg);
 void					eat_philo(t_philo *philo);
 int						is_dead(t_program *program);
 // Monitor philo
-void					take_forks(size_t i, t_program *program);
-void					put_forks(size_t i, t_program *program);
-void					test(size_t i, t_program *program);
+void 					take_forks(size_t i, t_program *program, t_philo *philo);
+void 					put_forks(size_t i, t_program *program, t_philo *philo);
 void					*monitor(void *arg);
 // utils
 int						ft_usleep(size_t milliseconds);

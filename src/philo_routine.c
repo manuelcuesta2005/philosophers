@@ -14,7 +14,9 @@
 void	eat_philo(t_philo *philo)
 {
 	philo->meals_eaten++;
+	pthread_mutex_lock(&philo->last_eaten_time_lock);
 	philo->last_eaten_time = get_current_time();
+	pthread_mutex_unlock(&philo->last_eaten_time_lock);
 	print_status(philo, "is eating", GREEN);
 	ft_usleep(philo->time_eat);
 	if (philo->program->meals_required > 0 && philo->meals_eaten == philo->program->meals_required)
@@ -44,14 +46,14 @@ void	*routine_philo(void *arg)
 		ft_usleep(200);
 	while (!is_dead(philo->program))
 	{
-		take_forks(philo->id - 1, philo->program);
+		take_forks(philo->id - 1, philo->program, philo);
 		if (is_dead(philo->program))
 		{
-			put_forks(philo->id - 1, philo->program);
+			put_forks(philo->id - 1, philo->program, philo);
 			break ;
 		}
 		eat_philo(philo);
-		put_forks(philo->id - 1, philo->program);
+		put_forks(philo->id - 1, philo->program, philo);
 		if (is_dead(philo->program))
 			break ;
 		print_status(philo, "is sleeping", YELLOW);
